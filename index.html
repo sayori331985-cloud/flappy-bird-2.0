@@ -1,0 +1,1893 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flappy Bird – Cute Neon, Bamboo & Music Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: #0b1021;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .shell {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      height: 610px;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 28px rgba(56, 189, 248, 0.16);
+      border: 2px solid #334155;
+      background: #131c31;
+    }
+
+    /* ================= HOMEPAGE VIEW ================= */
+    .homepage {
+      position: absolute;
+      inset: 0;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at top, #231942 0%, #111827 58%, #090d1a 100%);
+      z-index: 10;
+    }
+
+    .homepage.hidden {
+      display: none;
+    }
+
+    .home-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-toggle {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-toggle:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .icon-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .icon-toggle.muted {
+      opacity: 0.55;
+    }
+
+    .song-pill {
+      background: rgba(236, 72, 153, 0.2);
+      border-color: rgba(244, 114, 182, 0.45);
+      color: #fbcfe8;
+      max-width: 132px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .coin-color {
+      color: #facc15;
+    }
+
+    .trophy-color {
+      color: #38bdf8;
+    }
+
+    .hero-block {
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .hero-bird {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #facc15 65%, #eab308);
+      border: 3px solid #1e293b;
+      box-shadow: 0 10px 26px rgba(250, 204, 21, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      animation: floatBird 2.2s ease-in-out infinite;
+    }
+
+    @keyframes floatBird {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .home-title {
+      font-size: 33px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #fef08a, #f472b6, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .home-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 11px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .home-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+      color: #052e16;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #15803d;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #273549;
+    }
+
+    /* ================= GAME SCREEN ================= */
+    .game-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .hud-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 3;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-btn {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .score-display {
+      position: absolute;
+      top: 52px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .score-number {
+      font-size: 46px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      text-shadow: 0 3px 0 #0f172a, 0 5px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .score-unit {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fef08a;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      margin-top: 2px;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.66);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 4;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      font-size: 30px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .overlay p {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 290px;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .overlay-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    /* ================= THEME SHOP MODAL ================= */
+    .shop-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .shop-backdrop.open {
+      display: flex;
+    }
+
+    .shop-card {
+      background: #141c2e;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 392px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .shop-header h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: #222f4d;
+      border: none;
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .shop-wallet {
+      background: #0d1322;
+      border: 1px solid #23304d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .theme-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-item {
+      background: #0f1626;
+      border: 1px solid #243252;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .theme-item.equipped {
+      border-color: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
+    }
+
+    .theme-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-swatch {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .neon-tag {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(236, 72, 153, 0.25);
+      color: #f472b6;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    .theme-desc {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .theme-action-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .buy-btn {
+      background: #facc15;
+      color: #0f172a;
+    }
+
+    .buy-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .equip-btn {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    .equipped-label {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #facc15;
+      min-height: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="shell">
+    <!-- ================= HOMEPAGE ================= -->
+    <section class="homepage" id="homepage">
+      <div class="home-top">
+        <div class="top-badges">
+          <span class="badge-pill">
+            <span class="trophy-color">🏆</span>
+            <span>Best: <strong id="home-best-score">0</strong>s</span>
+          </span>
+          <span class="badge-pill">
+            <span class="coin-color">🪙</span>
+            <span><strong id="home-coins">0</strong></span>
+          </span>
+        </div>
+
+        <div class="audio-controls">
+          <button type="button" class="icon-toggle song-pill" id="home-song-btn" title="Switch Song">
+            🎵 <span id="home-song-name">Sunny Meadow</span>
+          </button>
+          <button type="button" class="icon-toggle" id="home-music-btn" title="Toggle Music">
+            🎶 <span id="home-music-label">On</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-block">
+        <div class="hero-bird">🐦</div>
+        <h1 class="home-title">Flappy Bird</h1>
+        <p class="home-sub">Survive each second to earn +1 score &amp; coins, switch cute melodies, and unlock sparkling neon bamboo worlds!</p>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Best Survival</div>
+            <div class="stat-value trophy-color"><span id="card-best-score">0</span>s</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Coins Earned</div>
+            <div class="stat-value coin-color" id="card-coins">0</div>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button type="button" class="btn-primary" id="home-play-btn">Play Now</button>
+          <button type="button" class="btn-secondary" id="home-shop-btn">✨ Cute &amp; Neon Themes</button>
+        </div>
+      </div>
+
+      <div style="text-align: center; font-size: 11px; color: #94a3b8;">
+        1 second survived = +1 score • +2 coins per second + run bonus
+      </div>
+    </section>
+
+    <!-- ================= GAMEPLAY SCREEN ================= -->
+    <div class="game-screen" id="game-screen">
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="badge-pill" style="background: rgba(15,23,42,0.78);">
+            🏆 <span id="hud-best">0</span>s
+          </span>
+          <span class="badge-pill" style="background: rgba(15,23,42,0.78);">
+            🪙 <span id="hud-coins">0</span>
+          </span>
+        </div>
+        <div class="hud-right">
+          <button type="button" class="hud-btn" id="hud-song-btn" title="Next Song">🎵 <span id="hud-song-name">Sunny</span></button>
+          <button type="button" class="hud-btn" id="hud-music-btn" title="Toggle Music">🎶</button>
+        </div>
+      </div>
+
+      <div class="score-display">
+        <div class="score-number" id="score-display">0</div>
+        <div class="score-unit">Seconds</div>
+      </div>
+      <canvas id="gameCanvas" width="410" height="610"></canvas>
+
+      <!-- Ready Overlay -->
+      <div class="overlay" id="ready-overlay">
+        <h2>Get Ready!</h2>
+        <p>Dodge the bamboo stalks! Every <strong>1 second</strong> alive adds <strong>+1</strong> to your score.</p>
+        <div class="overlay-btns">
+          <button type="button" class="btn-primary" id="start-run-btn">Start Flap</button>
+          <button type="button" class="btn-secondary" id="ready-home-btn">Back to Home</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="gameover-overlay">
+        <h2>Game Over</h2>
+        <div class="summary-box">
+          <div>Survived Score: <strong id="end-score">0</strong>s</div>
+          <div>Best Survival: <strong class="trophy-color" id="end-best">0</strong>s</div>
+          <div>Coins Earned: <strong class="coin-color" id="end-earned">+0</strong></div>
+          <div>Total Coins: <strong class="coin-color" id="end-total-coins">0</strong></div>
+        </div>
+        <div class="overlay-btns">
+          <button type="button" class="btn-primary" id="retry-btn">Play Again</button>
+          <button type="button" class="btn-secondary" id="end-shop-btn">✨ Theme Shop</button>
+          <button type="button" class="btn-secondary" id="end-home-btn">Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= THEME SHOP MODAL ================= -->
+  <div class="shop-backdrop" id="shop-modal">
+    <div class="shop-card">
+      <div class="shop-header">
+        <h3>✨ Cute &amp; Neon Worlds</h3>
+        <button type="button" class="close-x" id="close-shop">&times;</button>
+      </div>
+
+      <div class="shop-wallet">
+        <span>Your Coins: <strong class="coin-color" id="shop-coins">0</strong></span>
+        <span>Best Score: <strong class="trophy-color" id="shop-best">0</strong>s</span>
+      </div>
+
+      <div class="theme-list" id="theme-list"></div>
+      <div class="toast" id="shop-toast"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= WEB AUDIO MULTI-SONG & SFX ENGINE ================= */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let musicEnabled = localStorage.getItem("flappy_music_on") !== "false";
+      let songIndex = Number(localStorage.getItem("flappy_song_idx") || 0);
+      let timerId = null;
+      let stepIndex = 0;
+
+      // 4 distinct cute melodies with custom wave types and tempos
+      const SONGS = [
+        {
+          name: "Sunny Meadow",
+          shortName: "Sunny",
+          tempo: 230,
+          wave: "triangle",
+          notes: [
+            523.25, 659.25, 783.99, 659.25,
+            587.33, 739.99, 880.00, 739.99,
+            659.25, 783.99, 987.77, 783.99,
+            587.33, 659.25, 783.99, 659.25
+          ]
+        },
+        {
+          name: "Starlight Lullaby",
+          shortName: "Starlight",
+          tempo: 290,
+          wave: "sine",
+          notes: [
+            659.25, 783.99, 987.77, 1174.66,
+            987.77, 783.99, 659.25, 587.33,
+            523.25, 659.25, 783.99, 987.77,
+            880.00, 783.99, 659.25, 587.33
+          ]
+        },
+        {
+          name: "Neon Arcade",
+          shortName: "Neon",
+          tempo: 185,
+          wave: "square",
+          notes: [
+            440.00, 523.25, 659.25, 880.00,
+            783.99, 659.25, 523.25, 659.25,
+            392.00, 493.88, 587.33, 783.99,
+            659.25, 587.33, 493.88, 587.33
+          ]
+        },
+        {
+          name: "Sakura Breeze",
+          shortName: "Sakura",
+          tempo: 250,
+          wave: "triangle",
+          notes: [
+            587.33, 659.25, 880.00, 987.77,
+            880.00, 659.25, 587.33, 440.00,
+            493.88, 587.33, 659.25, 880.00,
+            659.25, 587.33, 493.88, 440.00
+          ]
+        }
+      ];
+
+      if (songIndex < 0 || songIndex >= SONGS.length) songIndex = 0;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playStep() {
+        if (!musicEnabled || !ctx || ctx.state !== "running") return;
+        const song = SONGS[songIndex];
+        const now = ctx.currentTime;
+        const freq = song.notes[stepIndex % song.notes.length];
+        stepIndex++;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = song.wave;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const peakVol = song.wave === "square" ? 0.016 : 0.032;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peakVol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.21);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+
+      function restartLoop() {
+        stopLoop();
+        if (musicEnabled) {
+          const song = SONGS[songIndex];
+          timerId = setInterval(playStep, song.tempo);
+        }
+      }
+
+      function startLoop() {
+        if (timerId) return;
+        const song = SONGS[songIndex];
+        timerId = setInterval(playStep, song.tempo);
+      }
+
+      function stopLoop() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function unlockAndStart() {
+        if (!musicEnabled) return;
+        ensureContext();
+        startLoop();
+      }
+
+      function setMusicEnabled(enabled) {
+        musicEnabled = enabled;
+        localStorage.setItem("flappy_music_on", String(enabled));
+        if (musicEnabled) {
+          ensureContext();
+          startLoop();
+        } else {
+          stopLoop();
+        }
+        syncButtons();
+      }
+
+      function toggleMusic() {
+        setMusicEnabled(!musicEnabled);
+      }
+
+      function nextSong() {
+        songIndex = (songIndex + 1) % SONGS.length;
+        stepIndex = 0;
+        localStorage.setItem("flappy_song_idx", String(songIndex));
+        ensureContext();
+        if (!musicEnabled) {
+          setMusicEnabled(true);
+        } else {
+          restartLoop();
+        }
+        syncButtons();
+      }
+
+      function playTone(freq, duration, type = "sine", volume = 0.07, endFreq = null) {
+        if (!musicEnabled) return;
+        ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playFlap() {
+        playTone(370, 0.11, "sine", 0.065, 640);
+      }
+
+      function playSecondTick() {
+        playTone(760, 0.09, "sine", 0.055, 1020);
+      }
+
+      function playCrash() {
+        playTone(190, 0.24, "sawtooth", 0.09, 65);
+      }
+
+      function syncButtons() {
+        const song = SONGS[songIndex];
+        const homeBtn = document.getElementById("home-music-btn");
+        const homeLabel = document.getElementById("home-music-label");
+        const hudBtn = document.getElementById("hud-music-btn");
+        const homeSongName = document.getElementById("home-song-name");
+        const hudSongName = document.getElementById("hud-song-name");
+
+        if (homeSongName) homeSongName.textContent = song.name;
+        if (hudSongName) hudSongName.textContent = song.shortName;
+        if (homeLabel) homeLabel.textContent = musicEnabled ? "On" : "Off";
+        if (homeBtn) homeBtn.classList.toggle("muted", !musicEnabled);
+        if (hudBtn) {
+          hudBtn.textContent = musicEnabled ? "🎶" : "🔇";
+          hudBtn.style.opacity = musicEnabled ? "1" : "0.6";
+        }
+      }
+
+      return {
+        unlockAndStart,
+        toggleMusic,
+        nextSong,
+        playFlap,
+        playSecondTick,
+        playCrash,
+        syncButtons
+      };
+    })();
+
+    /* ================= CUTE, SPARKLING & NEON THEMES ================= */
+    const THEMES = [
+      {
+        id: "day_sky",
+        name: "Classic Day Sky",
+        badge: "",
+        desc: "Sunny sky, fluffy clouds, rolling hills & golden stars",
+        price: 0,
+        celestial: "sun",
+        skyTop: "#38bdf8",
+        skyBottom: "#e0f2fe",
+        hillBack: "#7dd3fc",
+        hillFront: "#86efac",
+        cloudMain: "#ffffff",
+        cloudShade: "#dbeafe",
+        sparkleColors: ["#fef08a", "#ffffff", "#fde047"],
+        bambooBody: "#4ade80",
+        bambooDark: "#16a34a",
+        bambooLight: "#bbf7d0",
+        bambooBorder: "#14532d",
+        bambooLeaf: "#22c55e",
+        grassFill: "#84cc16",
+        grassStripe: "#65a30d",
+        soilFill: "#ded895",
+        swatch: "linear-gradient(180deg, #38bdf8 0%, #bae6fd 72%, #84cc16 100%)"
+      },
+      {
+        id: "enchanted_forest",
+        name: "Emerald Fairy Forest",
+        badge: "",
+        desc: "Misty pine woods, toadstools & glowing fairy stars",
+        price: 15,
+        celestial: "sun",
+        skyTop: "#064e3b",
+        skyBottom: "#a7f3d0",
+        hillBack: "#047857",
+        hillFront: "#10b981",
+        cloudMain: "#f0fdf4",
+        cloudShade: "#bbf7d0",
+        sparkleColors: ["#fde047", "#a7f3d0", "#ffffff"],
+        bambooBody: "#22c55e",
+        bambooDark: "#15803d",
+        bambooLight: "#86efac",
+        bambooBorder: "#052e16",
+        bambooLeaf: "#4ade80",
+        grassFill: "#16a34a",
+        grassStripe: "#15803d",
+        soilFill: "#5c4033",
+        swatch: "linear-gradient(180deg, #064e3b 0%, #6ee7b7 72%, #16a34a 100%)"
+      },
+      {
+        id: "sakura_dream",
+        name: "Sakura Pastel Dream",
+        badge: "Cute",
+        desc: "Cotton-candy clouds, pink hills & sparkling petals",
+        price: 25,
+        celestial: "sun",
+        skyTop: "#f472b6",
+        skyBottom: "#fce7f3",
+        hillBack: "#f9a8d4",
+        hillFront: "#fbcfe8",
+        cloudMain: "#ffffff",
+        cloudShade: "#fbcfe8",
+        sparkleColors: ["#ffffff", "#fef08a", "#f472b6"],
+        bambooBody: "#86efac",
+        bambooDark: "#22c55e",
+        bambooLight: "#dcfce7",
+        bambooBorder: "#831843",
+        bambooLeaf: "#f472b6",
+        grassFill: "#f472b6",
+        grassStripe: "#db2777",
+        soilFill: "#fbcfe8",
+        swatch: "linear-gradient(180deg, #f472b6 0%, #fce7f3 72%, #db2777 100%)"
+      },
+      {
+        id: "neon_cyber_candy",
+        name: "Neon Cyber Candy",
+        badge: "Neon",
+        desc: "Electric magenta sky, neon grid & glowing cyber bamboo",
+        price: 35,
+        celestial: "moon",
+        isNeon: true,
+        neonGlow: "#f472b6",
+        skyTop: "#1e0936",
+        skyBottom: "#701a75",
+        hillBack: "#4c1d95",
+        hillFront: "#311042",
+        cloudMain: "#f5d0fe",
+        cloudShade: "#e879f9",
+        sparkleColors: ["#22d3ee", "#f472b6", "#fde047", "#ffffff"],
+        bambooBody: "#06b6d4",
+        bambooDark: "#0e7490",
+        bambooLight: "#a5f3fc",
+        bambooBorder: "#f472b6",
+        bambooLeaf: "#f472b6",
+        grassFill: "#ec4899",
+        grassStripe: "#06b6d4",
+        soilFill: "#170c2e",
+        swatch: "linear-gradient(180deg, #1e0936 0%, #a21caf 65%, #22d3ee 100%)"
+      },
+      {
+        id: "pastel_starlight",
+        name: "Pastel Starlight",
+        badge: "Cute",
+        desc: "Lavender twilight, crescent moon & twinkling star shower",
+        price: 45,
+        celestial: "moon",
+        isNeon: true,
+        neonGlow: "#c084fc",
+        skyTop: "#1e1b4b",
+        skyBottom: "#a78bfa",
+        hillBack: "#6d28d9",
+        hillFront: "#4c1d95",
+        cloudMain: "#f5f3ff",
+        cloudShade: "#ddd6fe",
+        sparkleColors: ["#fef08a", "#ffffff", "#f9a8d4", "#a5f3fc"],
+        bambooBody: "#a78bfa",
+        bambooDark: "#7c3aed",
+        bambooLight: "#ede9fe",
+        bambooBorder: "#3b0764",
+        bambooLeaf: "#f9a8d4",
+        grassFill: "#8b5cf6",
+        grassStripe: "#6d28d9",
+        soilFill: "#2e1065",
+        swatch: "linear-gradient(180deg, #1e1b4b 0%, #a78bfa 70%, #f9a8d4 100%)"
+      },
+      {
+        id: "cosmic_aurora",
+        name: "Cosmic Neon Aurora",
+        badge: "Neon",
+        desc: "Glowing emerald-cyan aurora waves & diamond starlight",
+        price: 60,
+        celestial: "moon",
+        isNeon: true,
+        neonGlow: "#34d399",
+        skyTop: "#040b1a",
+        skyBottom: "#064e3b",
+        hillBack: "#065f46",
+        hillFront: "#022c22",
+        cloudMain: "#ccfbf1",
+        cloudShade: "#5eead4",
+        sparkleColors: ["#34d399", "#38bdf8", "#fef08a", "#ffffff"],
+        bambooBody: "#10b981",
+        bambooDark: "#047857",
+        bambooLight: "#a7f3d0",
+        bambooBorder: "#22d3ee",
+        bambooLeaf: "#34d399",
+        grassFill: "#00f5d4",
+        grassStripe: "#00bbf9",
+        soilFill: "#071921",
+        swatch: "linear-gradient(180deg, #040b1a 0%, #059669 65%, #00f5d4 100%)"
+      }
+    ];
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const GROUND_HEIGHT = 96;
+    const PLAYABLE_HEIGHT = canvas.height - GROUND_HEIGHT;
+
+    let highestScore = Number(localStorage.getItem("flappy_high_score") || 0);
+    let coins = Number(localStorage.getItem("flappy_coins") || 0);
+    let unlockedThemes = JSON.parse(localStorage.getItem("flappy_unlocked_themes") || '["day_sky"]');
+    let equippedThemeId = localStorage.getItem("flappy_equipped_theme") || "day_sky";
+
+    function saveProgress() {
+      localStorage.setItem("flappy_high_score", String(highestScore));
+      localStorage.setItem("flappy_coins", String(coins));
+      localStorage.setItem("flappy_unlocked_themes", JSON.stringify(unlockedThemes));
+      localStorage.setItem("flappy_equipped_theme", equippedThemeId);
+    }
+
+    function getActiveTheme() {
+      return THEMES.find(t => t.id === equippedThemeId) || THEMES[0];
+    }
+
+    function syncStatsUI() {
+      document.getElementById("home-best-score").textContent = highestScore;
+      document.getElementById("card-best-score").textContent = highestScore;
+      document.getElementById("hud-best").textContent = highestScore;
+      document.getElementById("shop-best").textContent = highestScore;
+
+      document.getElementById("home-coins").textContent = coins;
+      document.getElementById("card-coins").textContent = coins;
+      document.getElementById("hud-coins").textContent = coins;
+      document.getElementById("shop-coins").textContent = coins;
+
+      renderShop();
+    }
+
+    // Abundant twinkling stars & sparkles (34 particles across the sky)
+    const sparkles = Array.from({ length: 34 }, (_, i) => ({
+      x: ((i * 47 + 13) % (canvas.width - 16)) + 8,
+      y: ((i * 61 + 19) % (PLAYABLE_HEIGHT - 45)) + 16,
+      size: 2.2 + (i % 4) * 1.15,
+      speedX: 0.25 + (i % 5) * 0.18,
+      phase: i * 0.65,
+      twinkleSpeed: 0.045 + (i % 3) * 0.025,
+      colorIdx: i % 4
+    }));
+
+    // 7 layered fluffy clouds at varied heights, sizes & parallax speeds
+    const clouds = [
+      { x: 35,  y: 72,  scale: 0.85, speed: 0.22 },
+      { x: 145, y: 128, scale: 1.05, speed: 0.36 },
+      { x: 270, y: 84,  scale: 0.72, speed: 0.18 },
+      { x: 365, y: 152, scale: 0.92, speed: 0.31 },
+      { x: 95,  y: 195, scale: 0.68, speed: 0.16 },
+      { x: 225, y: 220, scale: 0.88, speed: 0.28 },
+      { x: 340, y: 55,  scale: 0.62, speed: 0.14 }
+    ];
+
+    // Shop rendering & purchase/equip logic
+    const shopModal = document.getElementById("shop-modal");
+    const shopToast = document.getElementById("shop-toast");
+
+    function renderShop() {
+      const listEl = document.getElementById("theme-list");
+      listEl.innerHTML = "";
+
+      THEMES.forEach(theme => {
+        const isUnlocked = unlockedThemes.includes(theme.id);
+        const isEquipped = equippedThemeId === theme.id;
+
+        const row = document.createElement("div");
+        row.className = `theme-item ${isEquipped ? "equipped" : ""}`;
+
+        let btnHTML = "";
+        if (isEquipped) {
+          btnHTML = `<span class="equipped-label">Equipped</span>`;
+        } else if (isUnlocked) {
+          btnHTML = `<button type="button" class="theme-action-btn equip-btn" data-equip="${theme.id}">Equip</button>`;
+        } else {
+          const canAfford = coins >= theme.price;
+          btnHTML = `<button type="button" class="theme-action-btn buy-btn" data-buy="${theme.id}" ${canAfford ? "" : "disabled"}>Buy 🪙 ${theme.price}</button>`;
+        }
+
+        const badgeHTML = theme.badge ? `<span class="neon-tag">${theme.badge}</span>` : "";
+
+        row.innerHTML = `
+          <div class="theme-left">
+            <div class="theme-swatch" style="background: ${theme.swatch};"></div>
+            <div>
+              <div class="theme-name">${theme.name} ${badgeHTML}</div>
+              <div class="theme-desc">${theme.desc}</div>
+            </div>
+          </div>
+          ${btnHTML}
+        `;
+
+        const buyBtn = row.querySelector("[data-buy]");
+        if (buyBtn) {
+          buyBtn.addEventListener("click", () => {
+            if (coins < theme.price) {
+              shopToast.textContent = "Not enough coins! Survive longer to earn more.";
+              return;
+            }
+            coins -= theme.price;
+            unlockedThemes.push(theme.id);
+            equippedThemeId = theme.id;
+            saveProgress();
+            syncStatsUI();
+            shopToast.textContent = `Unlocked & equipped ${theme.name}!`;
+          });
+        }
+
+        const equipBtn = row.querySelector("[data-equip]");
+        if (equipBtn) {
+          equipBtn.addEventListener("click", () => {
+            equippedThemeId = theme.id;
+            saveProgress();
+            syncStatsUI();
+            shopToast.textContent = `Equipped ${theme.name}!`;
+          });
+        }
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function openShop() {
+      shopToast.textContent = "";
+      renderShop();
+      shopModal.classList.add("open");
+    }
+
+    function closeShop() {
+      shopModal.classList.remove("open");
+    }
+
+    document.getElementById("home-shop-btn").addEventListener("click", openShop);
+    document.getElementById("end-shop-btn").addEventListener("click", openShop);
+    document.getElementById("close-shop").addEventListener("click", closeShop);
+    document.getElementById("home-music-btn").addEventListener("click", AudioEngine.toggleMusic);
+    document.getElementById("hud-music-btn").addEventListener("click", AudioEngine.toggleMusic);
+    document.getElementById("home-song-btn").addEventListener("click", AudioEngine.nextSong);
+    document.getElementById("hud-song-btn").addEventListener("click", AudioEngine.nextSong);
+
+    // Game State
+    const homepage = document.getElementById("homepage");
+    const readyOverlay = document.getElementById("ready-overlay");
+    const gameoverOverlay = document.getElementById("gameover-overlay");
+    const scoreDisplay = document.getElementById("score-display");
+
+    let mode = "home"; // "home" | "ready" | "playing" | "gameover"
+    let score = 0; // 1 second survived = 1 score
+    let survivalSeconds = 0;
+    let lastTimestamp = performance.now();
+    let frameCount = 0;
+    let groundOffset = 0;
+
+    const bird = {
+      x: 96,
+      y: PLAYABLE_HEIGHT * 0.45,
+      radius: 16,
+      vy: 0,
+      gravity: 0.42,
+      jumpStrength: -7.6,
+      rotation: 0
+    };
+
+    let pipes = [];
+    const PIPE_WIDTH = 62;
+    const PIPE_GAP = 148;
+    const PIPE_SPEED = 2.6;
+    const PIPE_SPAWN_INTERVAL = 105;
+
+    function resetRun() {
+      score = 0;
+      survivalSeconds = 0;
+      frameCount = 0;
+      pipes = [];
+      bird.y = PLAYABLE_HEIGHT * 0.45;
+      bird.vy = 0;
+      bird.rotation = 0;
+      scoreDisplay.textContent = "0";
+    }
+
+    function showHomepage() {
+      mode = "home";
+      resetRun();
+      gameoverOverlay.classList.add("hidden");
+      readyOverlay.classList.remove("hidden");
+      homepage.classList.remove("hidden");
+      syncStatsUI();
+    }
+
+    function enterReadyScreen() {
+      AudioEngine.unlockAndStart();
+      homepage.classList.add("hidden");
+      gameoverOverlay.classList.add("hidden");
+      readyOverlay.classList.remove("hidden");
+      resetRun();
+      mode = "ready";
+    }
+
+    function startPlaying() {
+      AudioEngine.unlockAndStart();
+      resetRun();
+      lastTimestamp = performance.now();
+      mode = "playing";
+      readyOverlay.classList.add("hidden");
+      gameoverOverlay.classList.add("hidden");
+      bird.vy = bird.jumpStrength;
+      AudioEngine.playFlap();
+    }
+
+    function finishRun() {
+      if (mode === "gameover") return;
+      mode = "gameover";
+      AudioEngine.playCrash();
+
+      if (score > highestScore) {
+        highestScore = score;
+      }
+
+      const earnedCoins = score > 0 ? score * 2 + 2 : 0;
+      coins += earnedCoins;
+      saveProgress();
+      syncStatsUI();
+
+      document.getElementById("end-score").textContent = score;
+      document.getElementById("end-best").textContent = highestScore;
+      document.getElementById("end-earned").textContent = `+${earnedCoins}`;
+      document.getElementById("end-total-coins").textContent = coins;
+      gameoverOverlay.classList.remove("hidden");
+    }
+
+    function flap() {
+      if (mode === "ready") {
+        startPlaying();
+      } else if (mode === "playing") {
+        bird.vy = bird.jumpStrength;
+        AudioEngine.playFlap();
+      }
+    }
+
+    function spawnPipe() {
+      const minTop = 68;
+      const maxTop = PLAYABLE_HEIGHT - PIPE_GAP - 68;
+      const topHeight = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+      // Pre-compute leaf placement along this bamboo column for consistent visuals
+      const leafOffsetTop = 36 + Math.floor(Math.random() * 45);
+      const leafOffsetBottom = 38 + Math.floor(Math.random() * 45);
+      pipes.push({
+        x: canvas.width + 10,
+        topHeight,
+        bottomY: topHeight + PIPE_GAP,
+        leafOffsetTop,
+        leafOffsetBottom
+      });
+    }
+
+    function circleRectCollision(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return (dx * dx + dy * dy) < (cr * cr);
+    }
+
+    function updateAmbient() {
+      const driftMult = mode === "playing" ? 1.35 : 0.7;
+      for (const cl of clouds) {
+        cl.x -= cl.speed * driftMult;
+        if (cl.x < -95) {
+          cl.x = canvas.width + 85;
+        }
+      }
+      for (const sp of sparkles) {
+        sp.x -= sp.speedX * driftMult;
+        sp.phase += sp.twinkleSpeed;
+        if (sp.x < -12) {
+          sp.x = canvas.width + 10;
+        }
+      }
+    }
+
+    function update(dt) {
+      updateAmbient();
+
+      if (mode === "ready" || mode === "home") {
+        bird.y = PLAYABLE_HEIGHT * 0.45 + Math.sin(Date.now() / 220) * 8;
+        groundOffset = (groundOffset + 1.5) % 24;
+        return;
+      }
+
+      if (mode !== "playing") return;
+
+      // 1 second survived = +1 score
+      survivalSeconds += dt;
+      const newScore = Math.floor(survivalSeconds);
+      if (newScore > score) {
+        score = newScore;
+        scoreDisplay.textContent = score;
+        AudioEngine.playSecondTick();
+      }
+
+      frameCount++;
+      groundOffset = (groundOffset + PIPE_SPEED) % 24;
+
+      bird.vy += bird.gravity;
+      bird.y += bird.vy;
+      bird.rotation = Math.max(-0.45, Math.min(1.15, bird.vy * 0.08));
+
+      if (bird.y - bird.radius < 0) {
+        bird.y = bird.radius;
+        bird.vy = 0;
+      }
+
+      if (bird.y + bird.radius >= PLAYABLE_HEIGHT) {
+        bird.y = PLAYABLE_HEIGHT - bird.radius;
+        finishRun();
+        return;
+      }
+
+      if (frameCount % PIPE_SPAWN_INTERVAL === 0) {
+        spawnPipe();
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i];
+        p.x -= PIPE_SPEED;
+
+        const hitTop = circleRectCollision(bird.x, bird.y, bird.radius - 2, p.x, 0, PIPE_WIDTH, p.topHeight);
+        const hitBottom = circleRectCollision(
+          bird.x,
+          bird.y,
+          bird.radius - 2,
+          p.x,
+          p.bottomY,
+          PIPE_WIDTH,
+          PLAYABLE_HEIGHT - p.bottomY
+        );
+
+        if (hitTop || hitBottom) {
+          finishRun();
+          return;
+        }
+
+        if (p.x + PIPE_WIDTH < -20) {
+          pipes.splice(i, 1);
+        }
+      }
+    }
+
+    function drawSun(x, y, glowColor, coreColor) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(x, y, 8, x, y, 62);
+      grad.addColorStop(0, glowColor);
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, 62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute sleepy-happy face on the sun
+      ctx.fillStyle = "#92400e";
+      ctx.beginPath();
+      ctx.arc(x - 6, y - 2, 2, 0, Math.PI * 2);
+      ctx.arc(x + 6, y - 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x, y + 2, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMoon(x, y, theme) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(x, y, 6, x, y, 58);
+      grad.addColorStop(0, "rgba(254, 249, 195, 0.5)");
+      grad.addColorStop(1, "rgba(224, 242, 254, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, 58, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.arc(x, y, 21, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = theme.skyTop;
+      ctx.beginPath();
+      ctx.arc(x + 8, y - 4, 17.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPuffyCloud(cl, theme) {
+      ctx.save();
+      ctx.translate(cl.x, cl.y);
+      ctx.scale(cl.scale, cl.scale);
+
+      if (theme.isNeon) {
+        ctx.shadowColor = theme.neonGlow || "#f472b6";
+        ctx.shadowBlur = 10;
+      }
+
+      // Soft bottom shadow puff
+      ctx.fillStyle = theme.cloudShade;
+      ctx.beginPath();
+      ctx.ellipse(0, 9, 38, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layered fluffy cloud puffs
+      ctx.fillStyle = theme.cloudMain;
+      ctx.beginPath();
+      ctx.arc(-22, 4, 16, 0, Math.PI * 2);
+      ctx.arc(-5, -5, 22, 0, Math.PI * 2);
+      ctx.arc(16, 1, 18, 0, Math.PI * 2);
+      ctx.arc(31, 8, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cute rosy cheeks on bigger clouds
+      if (cl.scale >= 0.85) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(244, 114, 182, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(-9, 6, 4.5, 2.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(13, 6, 4.5, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawScenicLayers(theme) {
+      // Aurora waves for Cosmic Neon Aurora
+      if (theme.id === "cosmic_aurora") {
+        ctx.save();
+        const auroraGrad = ctx.createLinearGradient(0, 40, canvas.width, 220);
+        auroraGrad.addColorStop(0, "rgba(52, 211, 153, 0.28)");
+        auroraGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.24)");
+        auroraGrad.addColorStop(1, "rgba(168, 85, 247, 0.22)");
+        ctx.fillStyle = auroraGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 170);
+        for (let x = 0; x <= canvas.width; x += 20) {
+          ctx.lineTo(x, 125 + Math.sin(x * 0.02 + Date.now() * 0.0015) * 28);
+        }
+        ctx.lineTo(canvas.width, 230);
+        ctx.lineTo(0, 230);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Back rolling hills
+      ctx.fillStyle = theme.hillBack;
+      ctx.beginPath();
+      ctx.moveTo(0, PLAYABLE_HEIGHT);
+      for (let x = 0; x <= canvas.width + 30; x += 24) {
+        const h = 88 + Math.sin(x * 0.022 + 1.2) * 18;
+        ctx.lineTo(x, PLAYABLE_HEIGHT - h);
+      }
+      ctx.lineTo(canvas.width, PLAYABLE_HEIGHT);
+      ctx.closePath();
+      ctx.fill();
+
+      // Front rolling hills
+      ctx.fillStyle = theme.hillFront;
+      ctx.beginPath();
+      ctx.moveTo(0, PLAYABLE_HEIGHT);
+      for (let x = 0; x <= canvas.width + 30; x += 24) {
+        const h = 54 + Math.cos(x * 0.028) * 14;
+        ctx.lineTo(x, PLAYABLE_HEIGHT - h);
+      }
+      ctx.lineTo(canvas.width, PLAYABLE_HEIGHT);
+      ctx.closePath();
+      ctx.fill();
+
+      // Theme-specific cute foreground details
+      if (theme.id === "enchanted_forest") {
+        // Pine trees & cute red-capped mushrooms
+        for (let x = 14; x < canvas.width; x += 42) {
+          const baseY = PLAYABLE_HEIGHT - 8;
+          ctx.fillStyle = "#064e3b";
+          ctx.beginPath();
+          ctx.moveTo(x, baseY - 48);
+          ctx.lineTo(x - 16, baseY);
+          ctx.lineTo(x + 16, baseY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        for (let x = 36; x < canvas.width; x += 95) {
+          const my = PLAYABLE_HEIGHT - 6;
+          ctx.fillStyle = "#fef3c7";
+          ctx.fillRect(x - 3, my - 8, 6, 8);
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath();
+          ctx.arc(x, my - 8, 8, Math.PI, 0);
+          ctx.fill();
+        }
+      } else if (theme.id === "neon_cyber_candy") {
+        // Glowing neon skyline silhouettes
+        ctx.save();
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 1.5;
+        const bWidths = [34, 28, 42, 30, 38, 26, 40, 32, 36, 30];
+        const bHeights = [62, 85, 50, 95, 70, 55, 88, 60, 76, 52];
+        let bx = 4;
+        for (let i = 0; i < bWidths.length; i++) {
+          const bw = bWidths[i];
+          const bh = bHeights[i];
+          ctx.fillStyle = "rgba(15, 10, 38, 0.75)";
+          ctx.fillRect(bx, PLAYABLE_HEIGHT - bh, bw, bh);
+          ctx.strokeRect(bx, PLAYABLE_HEIGHT - bh, bw, bh);
+          bx += bw + 6;
+        }
+        ctx.restore();
+      } else if (theme.id === "sakura_dream" || theme.id === "day_sky") {
+        // Cute little wildflowers along the grass edge
+        for (let x = 22; x < canvas.width; x += 54) {
+          const fy = PLAYABLE_HEIGHT - 7;
+          ctx.fillStyle = theme.id === "sakura_dream" ? "#ffffff" : "#fef08a";
+          ctx.beginPath();
+          ctx.arc(x, fy, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f472b6";
+          ctx.beginPath();
+          ctx.arc(x, fy, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawSparkles(theme) {
+      for (const sp of sparkles) {
+        const twinkle = 0.25 + 0.75 * Math.abs(Math.sin(sp.phase));
+        const color = theme.sparkleColors[sp.colorIdx % theme.sparkleColors.length];
+
+        ctx.save();
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = color;
+        if (theme.isNeon) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 8;
+        }
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(Math.sin(sp.phase * 0.5) * 0.2);
+
+        // Crisp 4-point twinkling star
+        const r = sp.size * (1.7 + 0.45 * Math.sin(sp.phase));
+        const inner = r * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.lineTo(inner, -inner);
+        ctx.lineTo(r, 0);
+        ctx.lineTo(inner, inner);
+        ctx.lineTo(0, r);
+        ctx.lineTo(-inner, inner);
+        ctx.lineTo(-r, 0);
+        ctx.lineTo(-inner, -inner);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawBackground(theme) {
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, PLAYABLE_HEIGHT);
+      skyGrad.addColorStop(0, theme.skyTop);
+      skyGrad.addColorStop(1, theme.skyBottom);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, canvas.width, PLAYABLE_HEIGHT);
+
+      if (theme.celestial === "moon") {
+        drawMoon(335, 86, theme);
+      } else {
+        drawSun(335, 86, "rgba(254, 240, 138, 0.55)", "#facc15");
+      }
+
+      // Draw sparkles both behind and gently layered with clouds
+      drawSparkles(theme);
+
+      for (const cl of clouds) {
+        drawPuffyCloud(cl, theme);
+      }
+
+      drawScenicLayers(theme);
+    }
+
+    /* ================= TEXTURED BAMBOO PIPES ================= */
+    function drawBambooLeaf(x, y, dir, color, borderColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(dir * 0.45);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.5;
+
+      // Primary pointed bamboo leaf
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(dir * 14, -9, dir * 26, -2);
+      ctx.quadraticCurveTo(dir * 14, 7, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Secondary smaller leaf sprout
+      ctx.rotate(dir * -0.55);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(dir * 10, -7, dir * 19, -1);
+      ctx.quadraticCurveTo(dir * 10, 5, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawBambooStalk(x, y, width, height, isTop, leafOffset, theme) {
+      if (height <= 0) return;
+
+      ctx.save();
+      if (theme.isNeon) {
+        ctx.shadowColor = theme.bambooBorder;
+        ctx.shadowBlur = 10;
+      }
+
+      // Horizontal cylindrical shading gradient for realistic round bamboo stalk
+      const stalkGrad = ctx.createLinearGradient(x, 0, x + width, 0);
+      stalkGrad.addColorStop(0, theme.bambooDark);
+      stalkGrad.addColorStop(0.28, theme.bambooLight);
+      stalkGrad.addColorStop(0.55, theme.bambooBody);
+      stalkGrad.addColorStop(1, theme.bambooDark);
+
+      ctx.fillStyle = stalkGrad;
+      ctx.fillRect(x, y, width, height);
+
+      // Subtle vertical bamboo wood-fiber grain lines
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1;
+      for (const offset of [11, 22, 36, 49]) {
+        ctx.beginPath();
+        ctx.moveTo(x + offset, y + 2);
+        ctx.lineTo(x + offset, y + height - 2);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.16)";
+      for (const offset of [16, 30, 44]) {
+        ctx.beginPath();
+        ctx.moveTo(x + offset, y + 2);
+        ctx.lineTo(x + offset, y + height - 2);
+        ctx.stroke();
+      }
+
+      // Outer stalk outline
+      ctx.strokeStyle = theme.bambooBorder;
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(x, y, width, height);
+
+      // Bamboo segmented joint rings (every 56px)
+      const segmentStep = 56;
+      const startRingY = isTop ? (y + height - 22) : (y + 22);
+      const stepDir = isTop ? -segmentStep : segmentStep;
+
+      for (
+        let ry = startRingY;
+        isTop ? ry > y + 12 : ry < y + height - 12;
+        ry += stepDir
+      ) {
+        // Dark shadow groove under node
+        ctx.fillStyle = theme.bambooDark;
+        ctx.fillRect(x - 3, ry - 4, width + 6, 8);
+
+        // Bright highlight ridge on node
+        ctx.fillStyle = theme.bambooLight;
+        ctx.fillRect(x - 3, ry - 2, width + 6, 3);
+
+        ctx.strokeStyle = theme.bambooBorder;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 3, ry - 4, width + 6, 8);
+      }
+
+      // Thick bamboo lip / rim at the pipe opening
+      const lipY = isTop ? (y + height - 20) : y;
+      const lipGrad = ctx.createLinearGradient(x - 5, 0, x + width + 5, 0);
+      lipGrad.addColorStop(0, theme.bambooDark);
+      lipGrad.addColorStop(0.3, theme.bambooLight);
+      lipGrad.addColorStop(0.65, theme.bambooBody);
+      lipGrad.addColorStop(1, theme.bambooDark);
+
+      ctx.fillStyle = lipGrad;
+      ctx.beginPath();
+      ctx.roundRect(x - 5, lipY, width + 10, 20, 6);
+      ctx.fill();
+      ctx.strokeStyle = theme.bambooBorder;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Cute sprouting bamboo leaves from a joint
+      const leafY = isTop ? Math.max(y + 20, y + height - leafOffset) : Math.min(y + height - 20, y + leafOffset);
+      if (height > 48) {
+        drawBambooLeaf(x + width, leafY, 1, theme.bambooLeaf, theme.bambooBorder);
+        if (height > 95) {
+          drawBambooLeaf(x, leafY - (isTop ? 24 : -24), -1, theme.bambooLeaf, theme.bambooBorder);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawPipes(theme) {
+      for (const p of pipes) {
+        drawBambooStalk(p.x, 0, PIPE_WIDTH, p.topHeight, true, p.leafOffsetTop, theme);
+        const bottomHeight = PLAYABLE_HEIGHT - p.bottomY;
+        drawBambooStalk(p.x, p.bottomY, PIPE_WIDTH, bottomHeight, false, p.leafOffsetBottom, theme);
+      }
+    }
+
+    function drawGround(theme) {
+      ctx.fillStyle = theme.grassFill;
+      ctx.fillRect(0, PLAYABLE_HEIGHT, canvas.width, 18);
+
+      ctx.fillStyle = theme.grassStripe;
+      for (let x = -24 - groundOffset; x < canvas.width + 24; x += 24) {
+        ctx.beginPath();
+        ctx.moveTo(x, PLAYABLE_HEIGHT + 18);
+        ctx.lineTo(x + 12, PLAYABLE_HEIGHT + 18);
+        ctx.lineTo(x + 20, PLAYABLE_HEIGHT);
+        ctx.lineTo(x + 8, PLAYABLE_HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = theme.soilFill;
+      ctx.fillRect(0, PLAYABLE_HEIGHT + 18, canvas.width, GROUND_HEIGHT - 18);
+
+      ctx.strokeStyle = theme.isNeon ? (theme.neonGlow || "#22d3ee") : "#1e293b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, PLAYABLE_HEIGHT);
+      ctx.lineTo(canvas.width, PLAYABLE_HEIGHT);
+      ctx.stroke();
+    }
+
+    function drawBird() {
+      ctx.save();
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(bird.rotation);
+
+      // Cute body
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(0, 0, bird.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Rosy cheek
+      ctx.fillStyle = "rgba(244, 114, 182, 0.65)";
+      ctx.beginPath();
+      ctx.ellipse(3, 4, 3.8, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(6, -4, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(7.8, -4, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye sparkle
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(8.6, -5, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Beak
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(11, 1);
+      ctx.lineTo(22, 4);
+      ctx.lineTo(11, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Wing
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.ellipse(-3, 3, 7, 4.5, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function render() {
+      const theme = getActiveTheme();
+      drawBackground(theme);
+      drawPipes(theme);
+      drawGround(theme);
+      drawBird();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.1, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // Button & input bindings
+    document.getElementById("home-play-btn").addEventListener("click", enterReadyScreen);
+    document.getElementById("start-run-btn").addEventListener("click", startPlaying);
+    document.getElementById("retry-btn").addEventListener("click", startPlaying);
+    document.getElementById("ready-home-btn").addEventListener("click", showHomepage);
+    document.getElementById("end-home-btn").addEventListener("click", showHomepage);
+
+    canvas.addEventListener("pointerdown", () => {
+      if (mode === "ready" || mode === "playing") {
+        flap();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (shopModal.classList.contains("open")) return;
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        if (mode === "home") {
+          enterReadyScreen();
+        } else {
+          flap();
+        }
+      }
+    });
+
+    AudioEngine.syncButtons();
+    syncStatsUI();
+    requestAnimationFrame((t) => {
+      lastTimestamp = t;
+      loop(t);
+    });
+  </script>
+</body>
+</html>
+```
